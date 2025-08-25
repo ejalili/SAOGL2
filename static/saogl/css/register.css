@@ -1,0 +1,290 @@
+/* Registration Page Specific Styles */
+
+/* Form Row for Side-by-Side Fields */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Form Select Styling */
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 2.5rem;
+}
+
+.form-select:focus {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%232563eb' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+}
+
+/* Password Strength Indicator */
+.password-strength {
+  margin-top: 0.5rem;
+}
+
+.strength-bar {
+  width: 100%;
+  height: 4px;
+  background-color: rgba(var(--muted), 0.2);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 0.25rem;
+}
+
+.strength-fill {
+  height: 100%;
+  width: 0%;
+  transition: all 0.3s ease;
+  border-radius: 2px;
+}
+
+.strength-fill.weak {
+  width: 25%;
+  background-color: #ef4444;
+}
+
+.strength-fill.fair {
+  width: 50%;
+  background-color: #f59e0b;
+}
+
+.strength-fill.good {
+  width: 75%;
+  background-color: #10b981;
+}
+
+.strength-fill.strong {
+  width: 100%;
+  background-color: #059669;
+}
+
+.strength-text {
+  font-size: 12px;
+  color: rgb(var(--muted));
+  transition: color 0.3s ease;
+}
+
+.strength-text.weak {
+  color: #ef4444;
+}
+
+.strength-text.fair {
+  color: #f59e0b;
+}
+
+.strength-text.good {
+  color: #10b981;
+}
+
+.strength-text.strong {
+  color: #059669;
+}
+
+/* Terms Link Styling */
+.terms-link {
+  color: rgb(var(--brand-600));
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.terms-link:hover {
+  color: rgb(var(--brand-700));
+  text-decoration: underline;
+}
+
+/* Enhanced Checkbox Styling */
+.checkbox-wrapper {
+  display: flex;
+  align-items: flex-start;
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  line-height: 1.4;
+  gap: 0.5rem;
+}
+
+.checkbox-input {
+  margin: 0;
+  margin-top: 0.1rem;
+  accent-color: rgb(var(--brand-600));
+  flex-shrink: 0;
+}
+
+.checkbox-label {
+  color: rgb(var(--text));
+}
+
+/* Stats Grid for Benefits Card */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(var(--muted), 0.2);
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: rgb(var(--brand-600));
+  margin-bottom: 0.25rem;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: rgb(var(--muted));
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Enhanced Demo Features */
+.demo-features {
+  margin-bottom: 1rem;
+}
+
+.demo-feature {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  font-size: var(--font-size-base);
+  color: rgb(var(--text));
+}
+
+.feature-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgb(var(--empathy-50));
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* Registration Button Enhancements */
+.login-button {
+  margin-bottom: 1.5rem;
+}
+
+/* Form Validation States */
+.form-input.valid {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1), var(--shadow-soft);
+}
+
+.form-input.invalid {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1), var(--shadow-soft);
+}
+
+/* Loading State for Registration */
+.login-button.loading {
+  background-color: rgba(var(--brand-600), 0.8);
+  cursor: not-allowed;
+}
+
+/* Success State */
+.login-button.success {
+  background-color: #10b981;
+}
+
+.login-button.success:hover {
+  background-color: #059669;
+}
+
+/* Enhanced Form Options */
+.form-options {
+  margin-bottom: 1.5rem;
+}
+
+.form-options:last-of-type {
+  margin-bottom: 2rem;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  
+  .form-row .form-group {
+    margin-bottom: 1.5rem;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  
+  .checkbox-wrapper {
+    align-items: flex-start;
+  }
+}
+
+/* Dark Theme Adjustments */
+.dark .form-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+}
+
+.dark .form-select:focus {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%233b82f6' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+}
+
+/* Calm Theme Adjustments */
+.calm .stat-number {
+  color: rgb(var(--brand-600));
+}
+
+/* Animation for Form Elements */
+.form-input,
+.form-select {
+  transition: all 0.2s ease;
+}
+
+.form-input:focus,
+.form-select:focus {
+  transform: translateY(-1px);
+}
+
+/* Enhanced Accessibility */
+.form-input:focus-visible,
+.form-select:focus-visible,
+.checkbox-input:focus-visible {
+  outline: 2px solid rgb(var(--brand-600));
+  outline-offset: 2px;
+}
+
+/* Smooth Form Animations */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.form-group {
+  animation: slideInUp 0.3s ease-out;
+}
+
+.form-group:nth-child(1) { animation-delay: 0.1s; }
+.form-group:nth-child(2) { animation-delay: 0.2s; }
+.form-group:nth-child(3) { animation-delay: 0.3s; }
+.form-group:nth-child(4) { animation-delay: 0.4s; }
+.form-group:nth-child(5) { animation-delay: 0.5s; }

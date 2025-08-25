@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Chat — {{ conversation.assistant.display_name }}{% endblock %}
+{% block body %}
+<section class="panel chat">
+  <div class="chat-header">
+    <div class="chat-title">{{ conversation.assistant.display_name }}</div>
+    <span class="time">Personal Support</span>
+  </div>
+
+  <div class="chat-log">
+    {% for m in messages %}
+    <div class="msg">
+      <div class="avatar">
+        {% if m.sender_user %}{{ m.sender_user.username|slice:":2"|upper }}
+        {% elif m.sender_assistant %}AI{% else %}?{% endif %}
+      </div>
+      <div class="bubble
+        {% if m.sender_user_id == user.id %} self
+        {% elif m.sender_assistant %} agent
+        {% else %} other {% endif %}">
+        <div class="sender">
+          {% if m.sender_user %}{{ m.sender_user.username }}
+          {% elif m.sender_assistant %}{{ m.sender_assistant.display_name }}
+          {% else %}Unknown{% endif %}
+          <span class="time">— {{ m.created_at|date:"H:i" }}</span>
+        </div>
+        <div>{{ m.content }}</div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="msg"><div class="bubble">هنوز پیامی نیست.</div></div>
+    {% endfor %}
+  </div>
+
+  <form class="chat-input" method="post">
+    {% csrf_token %}
+    <textarea name="content" placeholder="Type a Message ..." required></textarea>
+    <button class="btn" type="submit">Send</button>
+  </form>
+</section>
+
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="container">
+  <section class="panel form-card" style="max-width:520px;margin:28px auto;">
+    <div class="panel-head">
+      <div class="form-title">Quick Join</div>
+    </div>
+    <div class="panel-body">
+      {% if messages %}
+        <ul class="errorlist" style="margin-bottom:10px;">
+          {% for m in messages %}<li>{{ m }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+
+      <form method="post" class="form-grid">
+        {% csrf_token %}
+        <div class="field">
+          <label class="field-label" for="qj-username">Username</label>
+          <input id="qj-username" name="username" class="input" placeholder="pick a name"
+                 value="{{ last_username|default_if_none:'' }}" required />
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" type="submit">Enter</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Register — Saogle{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'saogl/css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'saogl/css/login.css' %}">
+  <link rel="stylesheet" href="{% static 'saogl/css/register.css' %}">
+{% endblock %}
+
+{% block body %}
+<div class="login-body">
+  <div class="login-container">
+    <main class="login-main">
+
+      <!-- Left: Register card -->
+      <div class="login-card">
+        <div class="login-card-header">
+          <div class="login-logo">
+            <div class="avatar avatar-lg">S</div>
+          </div>
+          <h2 class="login-title">Create Account</h2>
+          <p class="login-subtitle">Join SAOGL to start collaborating</p>
+        </div>
+
+        <form class="login-form" method="post" action="{% url 'accounts:register' %}">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="form-error">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="form-group">
+            <label for="id_username" class="form-label">Username</label>
+            <input id="id_username" name="username" type="text" required class="form-input" placeholder="Choose a username">
+          </div>
+
+          <div class="form-group">
+            <label for="id_email" class="form-label">Email</label>
+            <input id="id_email" name="email" type="email" required class="form-input" placeholder="Enter your email">
+          </div>
+
+          <div class="form-group">
+            <label for="id_password1" class="form-label">Password</label>
+            <input id="id_password1" name="password1" type="password" required class="form-input" placeholder="Create a password">
+            <div class="password-strength">
+              <div class="strength-bar"><div class="strength-fill" id="pwd-strength"></div></div>
+              <div class="strength-text" id="pwd-strength-text"></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="id_password2" class="form-label">Confirm Password</label>
+            <input id="id_password2" name="password2" type="password" required class="form-input" placeholder="Re-enter password">
+          </div>
+
+          <label class="checkbox-wrapper">
+            <input type="checkbox" class="checkbox-input" required>
+            <span class="checkbox-label">I agree to the <a class="terms-link" href="#">Terms & Privacy</a>.</span>
+          </label>
+
+          <button type="submit" class="login-button">
+            <span class="button-text">Create Account</span>
+          </button>
+        </form>
+
+        <!-- Quick Access CTA -->
+        <div class="login-footer" style="margin-top:12px;">
+          {% comment %} <a href="{% url 'accounts:quick_join' %}" class="login-button" style="display:inline-block;text-align:center;">
+            <span class="button-text">Quick Access (username only)</span>
+          </a> {% endcomment %}
+          <p class="signup-text" style="margin-top:10px;">
+            Already have an account?
+            <a href="{% url 'login' %}" class="signup-link">Sign in</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Benefits card -->
+      <div class="demo-card">
+        <div class="demo-header">
+          <span class="demo-badge">Benefits</span>
+          <h3 class="demo-title">Why Join SAOGL?</h3>
+        </div>
+        <div class="demo-features">
+          <div class="demo-feature"><span class="feature-icon">🚀</span> Faster onboarding</div>
+          <div class="demo-feature"><span class="feature-icon">🤝</span> Collaboration tools</div>
+          <div class="demo-feature"><span class="feature-icon">🔒</span> Private support</div>
+        </div>
+        <a href="{% url 'accounts:quick_join' %}" class="demo-button">Explore Demo</a>
+      </div>
+
+    </main>
+  </div>
+</div>
+{% endblock %}

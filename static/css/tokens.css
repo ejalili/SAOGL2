@@ -1,0 +1,102 @@
+/* tokens.css */
+
+/* ===== Base (Dark mode, Calm off) ===== */
+:root {
+  /* base palette (Dark default) */
+  --head: 18 25 33;
+  --on-head: 240 244 248;
+  --bg: 13 18 24;
+  --text: 223 229 236;
+  --surface: 23 30 38;
+
+  --muted: rgba(223,229,236,.6);
+
+  --brand-600: 83 102 255;
+  --brand-700: 67 85 238;
+
+  /* bubbles */
+  --bubble-self-bg: 58 67 120;
+  --bubble-other-bg: 237 240 242;
+  --bubble-agent-bg: 46 54 95;
+
+  --bubble-text-onSelf: 255 255 255;
+  --bubble-text-onOther: 20 23 26;
+  --bubble-text-onAgent: 230 235 245;
+
+  /* badge defaults (Dark, Calm off) */
+  --badge-bg: 46 54 95;         /* آبی تیره */
+  --badge-fg: 240 244 248;
+
+  /* radii & shadow */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+
+  --shadow-soft: 0 1px 2px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.06);
+
+  /* typography */
+  --font-size-base: 14px;
+  --line-height: 1.5;
+  --letter-tracking: 0;
+}
+
+html, body {
+  background: rgb(var(--bg));
+  color: rgb(var(--text));
+  font: 400 var(--font-size-base)/var(--line-height), system-ui, Inter, Roboto, "Segoe UI", Arial, sans-serif;
+}
+
+/* ===== Light mode (Dark خاموش) ===== */
+html:not(.dark) {
+  --head: 33 97 255;
+  --on-head: 255 255 255;
+  --bg: 245 247 250;
+  --text: 17 24 39;
+  --surface: 255 255 255;
+
+  --muted: rgba(17,24,39,.55);
+
+  --brand-600: 33 97 255;
+  --brand-700: 28 82 220;
+
+  --bubble-self-bg: 33 97 255;
+  --bubble-other-bg: 240 243 248;
+  --bubble-agent-bg: 230 239 255;
+
+  --bubble-text-onSelf: 255 255 255;
+  --bubble-text-onOther: 17 24 39;
+  --bubble-text-onAgent: 17 24 39;
+
+  /* badge: آبی روشن */
+  --badge-bg: 226 238 255;
+  --badge-fg: 17 24 39;
+}
+
+/* ===== Calm mode (Green accent) ===== */
+html.calm {
+  --brand-600: 16 163 127;
+  --brand-700: 14 138 108;
+
+  --bubble-self-bg: 16 163 127;
+  --bubble-agent-bg: 218 245 238;
+  --bubble-text-onAgent: 17 24 39;
+
+  /* badge: سبز روشن */
+  --badge-bg: 218 245 238;
+  --badge-fg: 17 24 39;
+
+  /* (اختیاری) هدر هم سبز شود */
+  --head: 16 163 127;
+  --on-head: 255 255 255;
+}
+
+/* ===== Dark + Calm ===== */
+html.dark.calm {
+  --bubble-agent-bg: 24 88 75;       /* سبز تیره */
+  --bubble-text-onAgent: 240 244 248;/* متن روشن */
+
+  --badge-bg: 24 88 75;
+  --badge-fg: 240 244 248;
+}

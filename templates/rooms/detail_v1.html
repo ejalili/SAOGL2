@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ room.title }} — SAOGL{% endblock %}
+
+{% block body %}
+<div class="container">
+  <!-- Two-column Layout -->
+  <div class="layout">
+
+    <!-- LEFT: Sidebar (Rooms) -->
+    <aside class="panel sidebar" aria-labelledby="rooms-heading">
+      <div class="panel-head">
+        <div class="rooms-title" id="rooms-heading">
+          Available Rooms <span class="badge">+1</span>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="room-list" role="list">
+          {% for r in rooms %}
+          <a role="listitem" class="room-item" href="{% url 'rooms:detail' r.id %}">
+            <div>
+              <div class="title">{{ r.title }}</div>
+              <div class="desc">{{ r.description|default:"Room" }}</div>
+            </div>
+            <span>›</span>
+          </a>
+          {% empty %}
+          <div role="listitem" class="room-item"><div>No rooms available</div></div>
+          {% endfor %}
+        </div>
+
+        <div class="tip">
+          <strong>Tip:</strong> You can ask the coach for help in any room.
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT: Main column (Group + Personal panels) -->
+    <main class="stack" style="display:grid; gap:1rem;">
+
+      <!-- Group Chat Panel -->
+      <section class="panel chat" aria-labelledby="group-heading">
+        <div class="panel-head">
+          <div class="title-row">
+            <h2 id="group-heading" style="margin:0">{{ room.title }}</h2>
+          </div>
+          <div class="right">
+            <div class="avatars" aria-hidden="true">
+              <div class="avatar">ST</div>
+              <div class="avatar">MA</div>
+              <div class="avatar">AI</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <ol id="group-message-list" class="msg-list" role="list">
+            {% for m in messages %}
+            <li class="msg" role="listitem">
+              <div class="avatar">
+                {% if m.sender_user %}{{ m.sender_user.username|slice:":2"|upper }}
+                {% elif m.sender_assistant %}AI{% else %}?{% endif %}
+              </div>
+              <div>
+                <div class="meta">
+                  <span class="name">
+                    {% if m.sender_user %}{{ m.sender_user.username }}
+                    {% elif m.sender_assistant %}{{ m.sender_assistant.display_name }}
+                    {% else %}Unknown{% endif %}
+                  </span>
+                  <span>•</span>
+                  <time>{{ m.created_at|date:"H:i" }}</time>
+                </div>
+                {% comment %}
+                  «self/other/agent» را اگر خواستی می‌توانی سمت سرور تعیین کنی.
+                  فعلاً با یک قانون ساده: اگر sender_user = user → self, اگر assistant → agent, بقیه → other
+                {% endcomment %}
+                <div class="bubble
+                    {% if m.sender_user_id == user.id %} self
+                    {% elif m.sender_assistant %} agent
+                    {% else %} other {% endif %}">
+                  {{ m.content }}
+                </div>
+              </div>
+            </li>
+            {% empty %}
+            <li class="msg"><div class="bubble other">No messages yet.</div></li>
+            {% endfor %}
+          </ol>
+
+          {% if user.is_authenticated %}
+          <form id="chat-form" class="composer" method="post" action="">
+            {% csrf_token %}
+            <label for="chat-message-input" class="sr-only">Message</label>
+            <textarea id="chat-message-input" name="content" rows="1"
+                      placeholder="Type a message…" required></textarea>
+            <button class="btn" id="chat-message-submit" type="submit">Send</button>
+          </form>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- Personal Support Panel -->
+      <section class="panel chat" aria-labelledby="ps-heading">
+        <div class="panel-head">
+          <div class="title-row">
+            <h2 id="ps-heading" style="margin:0">Personal Support</h2>
+            <span class="badge" style="margin-left:8px;">Private</span>
+          </div>
+          <div class="right"></div>
+        </div>
+
+        <div class="panel-body">
+          <p class="hint" style="margin-bottom:10px">
+            Welcome to your personal chatbot. You can use it for support with group conflicts and difficult emotions. All messages are private.
+          </p>
+
+          {% if private_convo %}
+          <button id="private-load-older" class="btn" style="margin-bottom:10px"
+                  {% if not older_exists %}disabled{% endif %}>
+            Load older messages
+          </button>
+
+          <ol id="private-log" class="msg-list" role="list" aria-live="polite">
+            {% for m in private_messages %}
+            <li class="msg" role="listitem" data-msg-id="{{ m.id }}">
+              <div class="avatar">
+                {% if m.sender_user %}{{ m.sender_user.username|slice:":2"|upper }}
+                {% elif m.sender_assistant %}AI{% else %}?{% endif %}
+              </div>
+              <div>
+                <div class="meta">
+                  <span class="name">
+                    {% if m.sender_user %}{{ m.sender_user.username }}
+                    {% elif m.sender_assistant %}{{ m.sender_assistant.display_name }}
+                    {% else %}Unknown{% endif %}
+                  </span>
+                  <span>•</span>
+                  <time>{{ m.created_at|date:"H:i" }}</time>
+                  {% if m.sender_assistant %}<span class="badge-soft">Support</span>{% endif %}
+                </div>
+                <div class="bubble
+                    {% if m.sender_user_id == user.id %} self
+                    {% elif m.sender_assistant %} agent
+                    {% else %} other {% endif %}">
+                  {{ m.content }}
+                </div>
+              </div>
+            </li>
+            {% empty %}
+            <li class="msg"><div class="bubble other">No messages yet.</div></li>
+            {% endfor %}
+          </ol>
+
+          <div id="private-typing" class="typing" style="display:none">Coach is typing…</div>
+
+          {% if user.is_authenticated %}
+          <form id="private-form" class="composer" method="post" action="">
+            {% csrf_token %}
+            <label for="private-input" class="sr-only">Message</label>
+            <textarea id="private-input" name="content" rows="1"
+                      placeholder="Type a message…" required></textarea>
+            <button class="btn" type="submit">Send</button>
+          </form>
+          {% endif %}
+          {% else %}
+            <p class="hint">Your personal chat isn’t initialized yet.</p>
+          {% endif %}
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+<script>
+// ============== 0) Utilities & guards ==============
+(function () {
+  // جلوگیری از دوبار مقداردهی
+  if (window.__DETAIL_PAGE_INIT__) return;
+  window.__DETAIL_PAGE_INIT__ = true;
+
+  // ابزار اتصال با ریکانکت نمایی
+  window.makeSocket = function (url, onMessage, onOpen) {
+    let ws, attempts = 0, closed = false;
+    const connect = () => {
+      const scheme = location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${scheme}://${location.host}${url}`);
+      ws.onopen = () => { attempts = 0; onOpen && onOpen(ws); };
+      ws.onmessage = (e) => onMessage(JSON.parse(e.data), ws);
+      ws.onclose = () => {
+        if (closed) return;
+        const timeout = Math.min(10000, 500 * Math.pow(2, attempts++));
+        setTimeout(connect, timeout);
+      };
+      ws.onerror = () => ws.close();
+    };
+    connect();
+    return {
+      send: (obj) => { try { ws && ws.readyState === 1 && ws.send(JSON.stringify(obj)); } catch(e){} },
+      close: () => { closed = true; try { ws && ws.close(); } catch(e){} }
+    };
+  };
+
+  // helper XSS-safe (فقط نمایش)
+  window.safeText = function (s) {
+    return (s || "").toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  };
+})();
+</script>
+
+<!-- ============== 1) Theme toggles (dark/calm) ============== -->
+<script>
+(function () {
+  if (window.__THEME_INIT__) return; window.__THEME_INIT__ = true;
+  document.addEventListener("DOMContentLoaded", () => {
+    const root = document.documentElement;
+    const btnDark = document.getElementById("toggle-dark");
+    const btnCalm = document.getElementById("toggle-calm");
+
+    // بازیابی تم ذخیره‌شده
+    const saved = localStorage.getItem("sao_gl_theme");
+    if (saved === "dark") root.classList.add("dark");
+
+    if (btnDark) {
+      btnDark.addEventListener("click", () => {
+        root.classList.toggle("dark");
+        localStorage.setItem("sao_gl_theme", root.classList.contains("dark") ? "dark" : "light");
+      });
+    }
+    if (btnCalm) {
+      btnCalm.addEventListener("click", () => root.classList.toggle("calm"));
+    }
+  });
+})();
+</script>
+
+<!-- ============== 2) Group chat WebSocket ============== -->
+<script>
+(function () {
+  if (window.__GROUP_WS_INIT__) return; window.__GROUP_WS_INIT__ = true;
+
+  document.addEventListener("DOMContentLoaded", function () {
+    // ---- DOM: تلاش برای پیدا کردن با چند الگو
+    // الگوی قدیمی
+    const form  = document.getElementById("chat-form");
+    const input = document.getElementById("chat-message-input");
+    const log   = document.getElementById("group-message-list"); // ← این مهمه
+    // الگوی جدید (اگر قبلی‌ها نبودند)
+    const composer = document.getElementById("group-composer") || document.querySelector('[data-role="group-composer"]');
+    const btnSend  = document.getElementById("group-send")     || document.querySelector('[data-role="group-send"]');
+    const input2   = document.getElementById("group-input")     || document.querySelector('[data-role="group-input"]');
+    const log2     = document.getElementById("group-message-list") || document.querySelector('[data-role="group-log"]');
+
+    if (!form && composer) {
+      // فرم مجازی بسازیم تا submit داشته باشیم
+      form = { requestSubmit(){ handlerSubmit(new Event('submit')); } };
+    }
+    if (!input && input2) input = input2;
+    if (!log && log2) log = log2;
+
+    // اگر هنوز چیزی نیست، خارج شو
+    if (!input || !log) {
+      console.warn("[group] composer elements not found.");
+      return;
+    }
+
+    const roomId = "{{ room.id }}";
+    const sock = makeSocket(
+      `/ws/rooms/${roomId}/`,
+      (data) => {
+        if (data._meta === "warn") {
+          const warn = document.createElement("div");
+          warn.className = "meta";
+          warn.style.color = "var(--warning, #d97706)";
+          warn.style.padding = "6px 12px";
+          warn.textContent = data.message || "Please slow down.";
+          log.appendChild(warn);
+          log.scrollTop = log.scrollHeight;
+          return;
+        }
+        const div = document.createElement("div");
+        div.classList.add("msg");
+        const initials = (data.user || "?").slice(0,2).toUpperCase();
+        div.innerHTML =
+          `<div class="avatar">${initials}</div>
+           <div class="bubble">
+             <div class="sender">${safeText(data.user)} <span class="time">— now</span></div>
+             <div>${safeText(data.message)}</div>
+           </div>`;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+      },
+      () => console.log("Group WS connected")
+    );
+
+    // ---- ارسال
+    function sendNow() {
+      const msg = (input.value || "").trim();
+      if (!msg) return;
+      console.debug("[group] send:", msg);
+      sock.send({ message: msg });
+      input.value = "";
+    }
+
+    // Enter = send / Shift+Enter = newline
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendNow();
+      }
+    });
+
+    // اگر فرم واقعی داریم
+    function handlerSubmit(e){ e && e.preventDefault && e.preventDefault(); sendNow(); }
+    if (form instanceof HTMLFormElement) {
+      form.addEventListener("submit", handlerSubmit);
+    }
+
+    // اگر دکمهٔ جداگانه داریم
+    if (btnSend) {
+      btnSend.addEventListener("click", (e) => { e.preventDefault(); sendNow(); });
+    }
+  });
+})();
+</script>
+
+
+<!-- ============== 3) Private chat WebSocket + typing + load older ============== -->
+<script>
+(function () {
+  if (window.__PRIVATE_WS_INIT__) return; window.__PRIVATE_WS_INIT__ = true;
+
+  function getOldestIdFromDOM(logEl) {
+    const nodes = logEl.querySelectorAll("[data-msg-id]");
+    if (!nodes.length) return null;
+    return Array.from(nodes)
+      .map(n => parseInt(n.dataset.msgId, 10))
+      .filter(Number.isFinite)
+      .reduce((min, v) => Math.min(min, v), Infinity);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const form     = document.getElementById("private-form");
+    const input    = document.getElementById("private-input");
+    const log      = document.getElementById("private-log");
+    const typingEl = document.getElementById("private-typing");
+    const loadBtn  = document.getElementById("private-load-older");
+
+    const convoId = {% if private_convo %}"{{ private_convo.id }}"{% else %}null{% endif %};
+    if (!convoId || !form || !input || !log) return;
+
+    const sock = makeSocket(
+      `/ws/private/${convoId}/`,
+      (data) => {
+        // اخطار
+        if (data._meta === "warn") {
+          const warn = document.createElement("div");
+          warn.className = "meta";
+          warn.style.color = "var(--warning, #d97706)";
+          warn.style.padding = "6px 12px";
+          warn.textContent = data.message || "Please slow down.";
+          log.appendChild(warn);
+          log.scrollTop = log.scrollHeight;
+          return;
+        }
+        // تایپینگ
+        if (data._meta === "typing") {
+          if (typingEl) typingEl.style.display = data.on ? "block" : "none";
+          return;
+        }
+        // پیام
+        const msgEl  = document.createElement("div");
+        msgEl.classList.add("msg");
+
+        const avatar = document.createElement("div");
+        avatar.classList.add("avatar");
+        avatar.textContent = (data.user || "?").slice(0, 2).toUpperCase();
+
+        const bubble = document.createElement("div");
+        bubble.classList.add("bubble");
+
+        const sender = document.createElement("div");
+        sender.classList.add("sender");
+        sender.innerHTML = `${safeText(data.user)} <span class="time">— now</span>`;
+
+        const body = document.createElement("div");
+        body.textContent = data.message;
+
+        bubble.appendChild(sender);
+        bubble.appendChild(body);
+        msgEl.appendChild(avatar);
+        msgEl.appendChild(bubble);
+
+        log.appendChild(msgEl);
+        log.scrollTop = log.scrollHeight;
+      },
+      () => console.log("Private WS connected")
+    );
+
+    // ارسال
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const msg = (input.value || "").trim();
+      if (!msg) return;
+      sock.send({ message: msg });
+      input.value = "";
+    });
+
+    // بارگذاری پیام‌های قدیمی‌تر
+    async function loadOlder() {
+      const oldestId = getOldestIdFromDOM(log);
+      if (!oldestId) { if (loadBtn) loadBtn.disabled = true; return; }
+
+      const url = `/api/chats/private/${convoId}/chunk/?before_id=${oldestId}`;
+      const res = await fetch(url, { credentials: "same-origin" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.results || !data.results.length) { if (loadBtn) loadBtn.disabled = true; return; }
+
+      const prevHeight = log.scrollHeight;
+      data.results.forEach(it => {
+        if (log.querySelector(`[data-msg-id="${it.id}"]`)) return; // عدم تکرار
+
+        const div = document.createElement("div");
+        div.classList.add("msg");
+        div.dataset.msgId = it.id;
+
+        const isUser = !!it.sender_user_id;
+        const userLabel = isUser ? "{{ user.username }}" : "{{ private_convo.assistant.display_name }}";
+        const initials = (userLabel || "?").slice(0,2).toUpperCase();
+
+        const bubble = document.createElement("div");
+        bubble.classList.add("bubble");
+
+        const sender = document.createElement("div");
+        sender.classList.add("sender");
+        const t = new Date(it.created_at);
+        sender.innerHTML = `${safeText(userLabel)} <span class="time">— ${t.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>`;
+
+        const body = document.createElement("div");
+        body.textContent = it.content;
+
+        const avatar = document.createElement("div");
+        avatar.classList.add("avatar");
+        avatar.textContent = initials;
+
+        bubble.appendChild(sender);
+        bubble.appendChild(body);
+        div.appendChild(avatar);
+        div.appendChild(bubble);
+
+        log.insertBefore(div, log.firstChild);
+      });
+      log.scrollTop = log.scrollHeight - prevHeight;
+    }
+    if (loadBtn) loadBtn.addEventListener("click", loadOlder);
+  });
+})();
+</script>
+
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'saogl/js/main.js' %}"></script>
+{% endblock %}

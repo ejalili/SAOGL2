@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Personal Support — Chats{% endblock %}
+{% block body %}
+<div class="layout">
+  <main class="panel" style="grid-column:1 / span 2">
+    <div class="chat-header"><div class="chat-title">Personal Support</div></div>
+    <div style="padding:16px">
+      <ul class="room-list">
+        {% for c in conversations %}
+        <a class="room-item" href="{% url 'chats:private_detail' c.id %}">
+          <div>
+            <div>{{ c.assistant.display_name }}</div>
+            <div class="meta">Continue your private conversation</div>
+          </div>
+          <span class="plus">→</span>
+        </a>
+        {% empty %}
+        <div class="room-item"><div>چت خصوصی نداری.</div></div>
+        {% endfor %}
+      </ul>
+    </div>
+  </main>
+
+  <aside class="panel support">
+    <div class="card">
+      <div class="tag">Personal Support</div>
+      <h4>Get support from your private assistant</h4>
+      <p>Welcome to your personal chatbot. You can use it for support with group conflicts and any difficult emotions. All messages are private.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

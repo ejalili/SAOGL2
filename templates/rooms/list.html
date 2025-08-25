@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Available Rooms — Saogle{% endblock %}
+{% block body %}
+<div class="layout">
+  <!-- left column: rooms -->
+  <aside class="panel sidebar">
+  <div class="panel-head">
+    <div class="rooms-title">My Rooms</div>
+  </div>
+  <div class="panel-body">
+  <nav class="room-nav">
+    {% for r in rooms %}
+      <a class="room-item" href="{% url 'rooms:detail' r.id %}">
+        <div class="ri-icon">{{ r.title|first|upper }}</div>
+        <div>
+        <div class="ri-title">{{ r.title }}</div>
+        <div class="ri-sub">
+            {% if r.is_public %}Public{% else %}Private{% endif %} • by {{ r.owner.username }}
+        </div>
+        {% if r.description %}
+            <div class="ri-desc">{{ r.description }}</div>
+        {% endif %}
+        </div>
+    </a>
+    {% empty %}
+      <div class="empty-hint">You are not a member of any room yet.</div>
+    {% endfor %}
+  </nav>
+</div>
+
+  </aside>
+
+  <!-- center column: empty state -->
+  <main class="panel" style="display:flex;align-items:center;justify-content:center;">
+    <div style="text-align:center;color:var(--muted);padding:40px">
+      Select a room from the left to get started.
+    </div>
+  </main>
+
+  <!-- right column: status -->
+  <aside class="panel right-info">
+    <div class="panel-head">
+      <div class="rooms-title">Status</div>
+    </div>
+    <div class="panel-body">
+      <div>You are not in a room yet.</div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

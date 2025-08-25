@@ -1,0 +1,504 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ room.title }} — SAOGL{% endblock %}
+
+{% block body %}
+<div class="container">
+  <div class="layout">
+
+    <!-- LEFT: Sidebar (Rooms) -->
+    <aside class="panel sidebar">
+      <div class="panel-head">
+        <div class="rooms-title">My Rooms</div>
+      </div>
+      <div class="panel-body">
+        <nav class="room-nav">
+          {% for r in rooms %}
+            <a class="room-item {% if room and r.id == room.id %}active{% endif %}"
+               href="{% url 'rooms:detail' r.id %}"
+               aria-current="{% if room and r.id == room.id %}page{% else %}false{% endif %}">
+              <div class="ri-icon">{{ r.title|first|upper }}</div>
+              <div>
+                <div class="ri-title">{{ r.title }}</div>
+                <div class="ri-sub">
+                  {% if r.is_public %}Public{% else %}Private{% endif %} • by {{ r.owner.username }}
+                </div>
+                {% if r.description %}
+                  <div class="ri-desc">{{ r.description }}</div>
+                {% endif %}
+              </div>
+            </a>
+          {% empty %}
+            <div class="empty-hint">No rooms yet.</div>
+          {% endfor %}
+        </nav>
+      </div>
+    </aside>
+
+    <!-- RIGHT: Main column -->
+    <main class="stack" style="display:grid; gap:1rem;">
+
+      <!-- Group Chat Panel -->
+      <section class="panel chat" aria-labelledby="group-heading">
+        <div class="panel-head">
+          <div class="title-row">
+            <h2 id="group-heading" style="margin:0">{{ room.title }}</h2>
+          </div>
+          <div class="right"></div>
+        </div>
+
+        <div class="panel-body">
+          <ol id="group-message-list" class="msg-list" role="list">
+            {% for m in messages %}
+            <li class="msg" role="listitem">
+              <div class="avatar">
+                {% if m.sender_user %}
+                  {% if m.sender_user.profile.avatar %}
+                    <img src="{{ m.sender_user.profile.avatar.url }}" alt="{{ m.sender_user.username }}">
+                  {% else %}
+                    {{ m.sender_user.username|slice:":2"|upper }}
+                  {% endif %}
+                {% elif m.sender_assistant %}
+                  AI
+                {% else %}
+                  ?
+                {% endif %}
+              </div>
+              <div>
+                <div class="meta">
+                  <span class="name">
+                    {% if m.sender_user %}{{ m.sender_user.username }}
+                    {% elif m.sender_assistant %}{{ m.sender_assistant.display_name }}
+                    {% else %}Unknown{% endif %}
+                  </span>
+                  <span>•</span>
+                  <time>{{ m.created_at|date:"H:i" }}</time>
+                </div>
+                <div class="bubble
+                     {% if m.sender_user_id == user.id %} self
+                     {% elif m.sender_assistant %} agent
+                     {% else %} other {% endif %}">
+                  {{ m.content }}
+                </div>
+              </div>
+            </li>
+            {% empty %}
+              <li class="msg"><div class="bubble other">No messages yet.</div></li>
+            {% endfor %}
+          </ol>
+
+          {% if user.is_authenticated %}
+          <form id="chat-form" class="composer" method="post" action="">
+            {% csrf_token %}
+            <label for="chat-message-input" class="sr-only">Message</label>
+            <textarea id="chat-message-input" name="content" rows="1"
+                      placeholder="Type a message…" required></textarea>
+            <button class="btn" id="chat-message-submit" type="submit">Send</button>
+          </form>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- Personal Support Panel -->
+      <section class="panel chat" aria-labelledby="ps-heading">
+        <div class="panel-head">
+          <div class="title-row">
+            <h2 id="ps-heading" style="margin:0">Personal Support</h2>
+            <span class="badge" style="margin-left:8px;">Private</span>
+          </div>
+          <div class="right"></div>
+        </div>
+
+        <div class="panel-body">
+          <p class="hint" style="margin-bottom:10px">
+            Welcome to your personal chatbot. Messages here are private.
+          </p>
+
+          {% if private_convo %}
+          <button id="private-load-older" class="btn" style="margin-bottom:10px"
+                  {% if not older_exists %}disabled{% endif %}>
+            Load older messages
+          </button>
+
+          <ol id="private-log" class="msg-list" role="list" aria-live="polite">
+            {% for m in private_messages %}
+            <li class="msg" role="listitem" data-msg-id="{{ m.id }}">
+              <div class="avatar">
+                {% if m.sender_user %}
+                  {% if m.sender_user.profile.avatar %}
+                    <img src="{{ m.sender_user.profile.avatar.url }}" alt="{{ m.sender_user.username }}">
+                  {% else %}
+                    {{ m.sender_user.username|slice:":2"|upper }}
+                  {% endif %}
+                {% elif m.sender_assistant %}
+                  AI
+                {% else %}
+                  ?
+                {% endif %}
+              </div>
+              <div>
+                <div class="meta">
+                  <span class="name">
+                    {% if m.sender_user %}{{ m.sender_user.username }}
+                    {% elif m.sender_assistant %}{{ m.sender_assistant.display_name }}
+                    {% else %}Unknown{% endif %}
+                  </span>
+                  <span>•</span>
+                  <time>{{ m.created_at|date:"H:i" }}</time>
+                  {% if m.sender_assistant %}<span class="badge-soft">Support</span>{% endif %}
+                </div>
+                <div class="bubble
+                     {% if m.sender_user_id == user.id %} self
+                     {% elif m.sender_assistant %} agent
+                     {% else %} other {% endif %}">
+                  {{ m.content }}
+                </div>
+              </div>
+            </li>
+            {% empty %}
+              <li class="msg"><div class="bubble other">No messages yet.</div></li>
+            {% endfor %}
+          </ol>
+
+          <div id="private-typing" class="typing" style="display:none">Coach is typing </div>
+
+          {% if user.is_authenticated %}
+          <form id="private-form" class="composer" method="post" action="">
+            {% csrf_token %}
+            <label for="private-input" class="sr-only">Message</label>
+            <textarea id="private-input" name="content" rows="1"
+                      placeholder="Type a message…" required></textarea>
+            <button class="btn" type="submit">Send</button>
+          </form>
+          {% endif %}
+          {% else %}
+            <p class="hint">Your personal chat isn’t initialized yet.</p>
+          {% endif %}
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== Scroll helpers ===== -->
+<script>
+  function isNearBottom(el, threshold = 40) {
+    return (el.scrollHeight - el.scrollTop - el.clientHeight) <= threshold;
+  }
+  function scrollToBottom(el) { el.scrollTop = el.scrollHeight; }
+  function preserveScrollWhilePrepend(el, prependFn) {
+    const prevHeight = el.scrollHeight;
+    const prevTop = el.scrollTop;
+    prependFn();
+    const newHeight = el.scrollHeight;
+    el.scrollTop = prevTop + (newHeight - prevHeight);
+  }
+</script>
+
+<!-- ===== Utilities & globals ===== -->
+<script>
+(function () {
+  if (window.__DETAIL_PAGE_INIT__) return;
+  window.__DETAIL_PAGE_INIT__ = true;
+
+  // Globals for current user + avatar URL (empty string if none)
+  window.CURRENT_USER = "{{ user.username|escapejs }}";
+  window.CURRENT_USER_AVATAR = "{% if user.is_authenticated and user.profile and user.profile.avatar %}{{ user.profile.avatar.url|escapejs }}{% else %}{% endif %}";
+
+  // WS helper
+  window.makeSocket = function (url, onMessage, onOpen) {
+    let ws, attempts = 0, closed = false;
+    const connect = () => {
+      const scheme = location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${scheme}://${location.host}${url}`);
+      ws.onopen = () => { attempts = 0; onOpen && onOpen(ws); };
+      ws.onmessage = (e) => onMessage(JSON.parse(e.data), ws);
+      ws.onclose = () => {
+        if (closed) return;
+        const timeout = Math.min(10000, 500 * Math.pow(2, attempts++));
+        setTimeout(connect, timeout);
+      };
+      ws.onerror = () => ws.close();
+    };
+    connect();
+    return {
+      send: (obj) => { try { ws && ws.readyState === 1 && ws.send(JSON.stringify(obj)); } catch(e){} },
+      close: () => { closed = true; try { ws && ws.close(); } catch(e){} }
+    };
+  };
+
+  // XSS-safe
+  window.safeText = function (s) {
+    const t = document.createElement("div");
+    t.textContent = (s ?? "");
+    return t.innerHTML;
+  };
+
+  // time helpers
+  window.formatTimeHM = function(ts){
+    const d = ts instanceof Date ? ts : new Date(ts);
+    return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  };
+  window.mkDateKey = function(ts){
+    const d = ts instanceof Date ? ts : new Date(ts);
+    const m = String(d.getMonth()+1).padStart(2,'0');
+    const day = String(d.getDate()).padStart(2,'0');
+    return `${d.getFullYear()}-${m}-${day}`;
+  };
+  window.buildDateDivider = function(dateKey){
+    const div = document.createElement('div');
+    div.className = 'date-divider';
+    div.dataset.date = dateKey;
+    const label = new Date(dateKey).toLocaleDateString();
+    div.innerHTML = `<span>${label}</span>`;
+    return div;
+  };
+  window.insertDateDividerIfNeeded = function(container, dateKey, mode){
+    if (!dateKey) return;
+    if (mode === 'append'){
+      const last = container.querySelector('.date-divider:last-of-type');
+      if (last && last.dataset.date === dateKey) return;
+      container.appendChild(buildDateDivider(dateKey));
+    } else {
+      const first = container.querySelector('.date-divider:first-of-type');
+      if (first && first.dataset.date === dateKey) return;
+      container.insertBefore(buildDateDivider(dateKey), container.firstChild);
+    }
+  };
+})();
+</script>
+
+<!-- ===== Group chat WS ===== -->
+<script>
+(function () {
+  if (window.__GROUP_WS_INIT__) return; window.__GROUP_WS_INIT__ = true;
+
+  document.addEventListener("DOMContentLoaded", function () {
+    let form  = document.getElementById("chat-form");
+    let input = document.getElementById("chat-message-input");
+    let log   = document.getElementById("group-message-list");
+    if (!input || !log) return;
+
+    // auto-grow
+    if (input.tagName === 'TEXTAREA') {
+      const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; };
+      input.addEventListener('input', grow); grow();
+    }
+
+    const roomId = "{{ room.id }}";
+
+    const sock = makeSocket(
+      `/ws/rooms/${roomId}/`,
+      (data) => {
+        const ts = data.created_at ? new Date(data.created_at) : new Date();
+        const dateKey = mkDateKey(ts);
+        const stick = isNearBottom(log);
+
+        insertDateDividerIfNeeded(log, dateKey, 'append');
+
+        const li = document.createElement("li");
+        li.classList.add("msg");
+
+        const isSelf = (data.user === CURRENT_USER);
+        const initials = (data.user || "?").slice(0,2).toUpperCase();
+        const roleClass = isSelf ? "self" : "other";
+        const avatarHTML = (isSelf && CURRENT_USER_AVATAR)
+          ? `<img src="${CURRENT_USER_AVATAR}" alt="${safeText(data.user)}">`
+          : initials;
+
+        li.innerHTML =
+          `<div class="avatar">${avatarHTML}</div>
+           <div class="bubble ${roleClass}">
+             <div class="sender">${safeText(data.user)} <span class="time">— ${formatTimeHM(ts)}</span></div>
+             <div>${safeText(data.message)}</div>
+           </div>`;
+
+        log.appendChild(li);
+        if (stick) scrollToBottom(log);
+      },
+      () => console.log("Group WS connected")
+    );
+
+    function sendNow() {
+      const msg = (input.value || "").trim();
+      if (!msg) return;
+      sock.send({ message: msg });
+      input.value = "";
+      input.dispatchEvent(new Event('input'));
+    }
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendNow(); }
+    });
+    if (form) form.addEventListener("submit", (e)=>{ e.preventDefault(); sendNow(); });
+  });
+})();
+</script>
+
+<!-- ===== Private chat WS + typing + load older ===== -->
+<script>
+(function () {
+  if (window.__PRIVATE_WS_INIT__) return; window.__PRIVATE_WS_INIT__ = true;
+
+  function getOldestIdFromDOM(logEl) {
+    const nodes = logEl.querySelectorAll("[data-msg-id]");
+    if (!nodes.length) return null;
+    return Array.from(nodes)
+      .map(n => parseInt(n.dataset.msgId, 10))
+      .filter(Number.isFinite)
+      .reduce((min, v) => Math.min(min, v), Infinity);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const form     = document.getElementById("private-form");
+    const input    = document.getElementById("private-input");
+    const log      = document.getElementById("private-log");
+    const typingEl = document.getElementById("private-typing");
+    const loadBtn  = document.getElementById("private-load-older");
+
+    const convoId = {% if private_convo %}"{{ private_convo.id }}"{% else %}null{% endif %};
+    if (!convoId || !form || !input || !log) return;
+
+    if (input.tagName === 'TEXTAREA') {
+      const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; };
+      input.addEventListener('input', grow); grow();
+    }
+
+    const sock = makeSocket(
+      `/ws/private/${convoId}/`,
+      (data) => {
+        const stick = isNearBottom(log);
+
+        if (data._meta === "typing") {
+          if (typingEl) typingEl.style.display = data.on ? "inline-flex" : "none";
+          return;
+        }
+        if (data._meta === "warn") {
+          const meta = document.createElement("li");
+          meta.className = "msg";
+          meta.innerHTML = `<div class="bubble other"><div class="sender">System</div><div>${safeText(data.message || "Please slow down.")}</div></div>`;
+          log.appendChild(meta);
+          if (stick) scrollToBottom(log);
+          return;
+        }
+
+        const ts = data.created_at ? new Date(data.created_at) : new Date();
+        const dateKey = mkDateKey(ts);
+        insertDateDividerIfNeeded(log, dateKey, 'append');
+
+        const li  = document.createElement("li");
+        li.classList.add("msg");
+
+        const isSelf = (data.user === CURRENT_USER);
+        const initials = (data.user || "?").slice(0,2).toUpperCase();
+        const avatar = document.createElement("div");
+        avatar.classList.add("avatar");
+        if (isSelf && CURRENT_USER_AVATAR) {
+          avatar.innerHTML = `<img src="${CURRENT_USER_AVATAR}" alt="${safeText(data.user)}">`;
+        } else if (!isSelf) {
+          avatar.textContent = "AI";
+        } else {
+          avatar.textContent = initials;
+        }
+
+        const bubble = document.createElement("div");
+        bubble.classList.add("bubble", isSelf ? "self" : "agent");
+
+        const sender = document.createElement("div");
+        sender.classList.add("sender");
+        sender.innerHTML = `${safeText(data.user)} <span class="time">— ${formatTimeHM(ts)}</span>`;
+
+        const body = document.createElement("div");
+        body.textContent = data.message;
+
+        bubble.appendChild(sender);
+        bubble.appendChild(body);
+
+        li.appendChild(avatar);
+        li.appendChild(bubble);
+
+        log.appendChild(li);
+        if (stick) scrollToBottom(log);
+      },
+      () => console.log("Private WS connected")
+    );
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const msg = (input.value || "").trim();
+      if (!msg) return;
+      sock.send({ message: msg });
+      input.value = "";
+      input.dispatchEvent(new Event('input'));
+    });
+
+    async function loadOlder() {
+      const oldestId = getOldestIdFromDOM(log);
+      if (!oldestId) { if (loadBtn) loadBtn.disabled = true; return; }
+
+      const url = `/api/chats/private/${convoId}/chunk/?before_id=${oldestId}`;
+      const res = await fetch(url, { credentials: "same-origin" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.results || !data.results.length) { if (loadBtn) loadBtn.disabled = true; return; }
+
+      preserveScrollWhilePrepend(log, () => {
+        const frag = document.createDocumentFragment();
+        let prevKey = null;
+
+        data.results.forEach(it => {
+          if (log.querySelector(`[data-msg-id="${it.id}"]`)) return;
+
+          const ts = it.created_at ? new Date(it.created_at) : new Date();
+          const dateKey = mkDateKey(ts);
+          if (prevKey !== dateKey) { frag.appendChild(buildDateDivider(dateKey)); prevKey = dateKey; }
+
+          const li = document.createElement("li");
+          li.classList.add("msg");
+          li.dataset.msgId = it.id;
+
+          const isUser = !!it.sender_user_id;
+
+          const avatar = document.createElement("div");
+          avatar.classList.add("avatar");
+          if (isUser && CURRENT_USER_AVATAR) {
+            avatar.innerHTML = `<img src="${CURRENT_USER_AVATAR}" alt="You">`;
+          } else if (!isUser) {
+            avatar.textContent = "AI";
+          } else {
+            // fallback initials for user
+            avatar.textContent = "{{ user.username|slice:':2'|upper }}";
+          }
+
+          const bubble = document.createElement("div");
+          bubble.classList.add("bubble", isUser ? "self" : "agent");
+
+          const sender = document.createElement("div");
+          sender.classList.add("sender");
+          const who = isUser ? "{{ user.username|escapejs }}" : "{{ private_convo.assistant.display_name|default:'Assistant'|escapejs }}";
+          sender.innerHTML = `${safeText(who)} <span class="time">— ${formatTimeHM(ts)}</span>`;
+
+          const body = document.createElement("div");
+          body.textContent = it.content;
+
+          bubble.appendChild(sender);
+          bubble.appendChild(body);
+
+          li.appendChild(avatar);
+          li.appendChild(bubble);
+
+          frag.appendChild(li);
+        });
+
+        log.insertBefore(frag, log.firstChild);
+      });
+    }
+    if (loadBtn) loadBtn.addEventListener("click", loadOlder);
+  });
+})();
+</script>
+
+{% endblock %}

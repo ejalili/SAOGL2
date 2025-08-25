@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Login — Saogle{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'saogl/css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'saogl/css/login.css' %}">
+{% endblock %}
+
+{% block body %}
+<div class="login-body">
+  <div class="login-container">
+    <main class="login-main">
+
+      <!-- Left: Login card -->
+      <div class="login-card">
+        <div class="login-card-header">
+          <div class="login-logo">
+            <div class="avatar avatar-lg">S</div>
+          </div>
+          <h2 class="login-title">Welcome Back</h2>
+          <p class="login-subtitle">Sign in to access your SAOGL workspace</p>
+        </div>
+
+        <form class="login-form" method="post" action="{% url 'login' %}">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="form-error">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="form-group">
+            <label for="id_username" class="form-label">Username</label>
+            <input id="id_username" name="username" type="text" required class="form-input" placeholder="Enter your username">
+          </div>
+
+          <div class="form-group password-input-wrapper">
+            <label for="id_password" class="form-label">Password</label>
+            <input id="id_password" name="password" type="password" required class="form-input" placeholder="Enter your password">
+          </div>
+
+          <div class="form-options">
+            <label class="checkbox-wrapper">
+              <input type="checkbox" class="checkbox-input" name="remember" value="1">
+              <span class="checkbox-label">Remember me</span>
+            </label>
+            <a class="forgot-link" href="#">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="login-button">
+            <span class="button-text">Sign In</span>
+            <span class="button-spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <div class="login-footer">
+          <p class="signup-text">
+            Don’t have an account?
+            <a href="{% url 'accounts:register' %}" class="signup-link">Sign up</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Demo card -->
+      <div class="demo-card">
+        <div class="demo-header">
+          <span class="demo-badge">DEMO</span>
+          <h3 class="demo-title">Try SAOGL</h3>
+        </div>
+
+        <p class="demo-description">
+          Experience collaborative learning with AI-powered support for group projects and personal guidance.
+        </p>
+
+        <div class="demo-features">
+          <div class="demo-feature"><span class="feature-icon">💬</span> Group Chat Rooms</div>
+          <div class="demo-feature"><span class="feature-icon">🤖</span> AI Personal Support</div>
+          <div class="demo-feature"><span class="feature-icon">📊</span> Project Collaboration</div>
+        </div>
+
+        <!-- Demo button: ببر به Rooms -->
+        <a href="{% url 'accounts:quick_join' %}" class="demo-button">Continue to Demo</a>
+      </div>
+
+    </main>
+  </div>
+</div>
+{% endblock %}
