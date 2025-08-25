@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.sqlite3
+*.pyc
+.pytest_cache/
+chat_project/staticfiles/
+chat_project/node_modules/
